@@ -1,0 +1,99 @@
+// import modules
+const express = require("express");
+const mysql = require("mysql")
+const app = express();
+
+//server static fils(css, images)
+app.use(express.static("public"));
+
+//mysql connection stup
+const db =  mysql.createConnection({
+    host:"localhost",
+    user:"root", //change if needed
+    password:"Dragonoid796@", //ypur mysql password
+    database: "grocery_store"
+});
+
+//connect to mysql
+db.connect(err => {
+    if (err) {
+        console.error("database connection failed:", err);
+    } else{
+    console.log("connected to mysql database!");
+    };
+});
+
+//landing page route
+app.get("/",(req,res) => {
+    res.send(`    
+<html>
+<head>
+<title>Vaishnavi's grocery world</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="landing">
+<h1>Welcome to vaishnavi's grocery world</h1>
+<p>your one-srtop destination for fresh and organic groceries</p>
+<a href="/home", class="btn">Exlpore now</a>
+</div>
+</body>
+</html>
+ `);
+});
+
+//home page route
+app.get("/home", (req, res) =>{
+db.query("select * from products", (err, results) => {
+if (err) throw err;
+
+let productcard=results = results.map(p => `
+<div class="card">
+<img src="${p.image}" alt = "${p.name}">
+<h3>${p.name}</h3>
+<p>£{p.price}</p>
+</div>
+`).join("");
+
+res.send(`
+<html>
+<head>
+<title>Home - Vaishanvi's Grocery World</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav>
+<h2>Vaishnavi's grocery wold</h2>
+<ul>
+<li><a href="/">Home</a></li>
+<li><a href="#about">About</a></li>
+<li><a href="#products"</a></li>
+</ul>
+</nav>
+
+<section id="products">
+<h2>Our fresh collction</h2>
+<div class="product-container">
+${productCards}
+</div>
+</section>
+
+<section id="about" class="about">
+<h2>About us </h2>
+<p>Vaishnavi's grocery world brings you high-quality groceries directly from local farms and trusted brands. Our goal is to mak healthy lving easy and afforadable for everyone</p>
+</section>
+
+<footer>
+<p>2025 vaishanvi's grocery world | designed with</p>
+</footer>
+</body>
+</html>
+    `);
+});
+});
+
+//start the server
+const Port= 3000;
+app.listen(Port, ()=>{
+console.log(`server running on http://localhost:${port}`);
+})
